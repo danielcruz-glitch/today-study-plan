@@ -1,15 +1,22 @@
 import OpenAI from "openai";
 import { NextResponse } from "next/server";
 
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-export async function POST(req) {
+type AiTask = {
+  title: string;
+  priority: "High" | "Medium" | "Low";
+  estimatedMinutes: number;
+};
+
+export async function POST(req: Request) {
   try {
-    if (!process.env.OPENAI_API_KEY) {
+    const apiKey = process.env.OPENAI_API_KEY;
+
+    if (!apiKey) {
       return NextResponse.json(
-        { error: "Missing OPENAI_API_KEY in .env.local" },
+        { error: "Missing OPENAI_API_KEY in Vercel environment variables." },
         { status: 500 }
       );
     }
@@ -24,8 +31,10 @@ export async function POST(req) {
       );
     }
 
+    const client = new OpenAI({ apiKey });
+
     const response = await client.responses.create({
-      model: "gpt-5.4",
+      model: "gpt-5.2",
       input: [
         {
           role: "system",
@@ -94,7 +103,7 @@ Return valid JSON only.`,
       );
     }
 
-    const parsed = JSON.parse(outputText);
+    const parsed = JSON.parse(outputText) as { tasks: AiTask[] };
 
     const cleanedTasks = parsed.tasks.map((task) => ({
       title: String(task.title).trim(),
