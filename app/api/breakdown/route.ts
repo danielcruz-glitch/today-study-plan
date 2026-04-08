@@ -5,13 +5,7 @@ const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-type AiTask = {
-  title: string;
-  priority: "High" | "Medium" | "Low";
-  estimatedMinutes: number;
-};
-
-export async function POST(req: Request) {
+export async function POST(req) {
   try {
     if (!process.env.OPENAI_API_KEY) {
       return NextResponse.json(
@@ -100,7 +94,7 @@ Return valid JSON only.`,
       );
     }
 
-    const parsed = JSON.parse(outputText) as { tasks: AiTask[] };
+    const parsed = JSON.parse(outputText);
 
     const cleanedTasks = parsed.tasks.map((task) => ({
       title: String(task.title).trim(),
