@@ -41,8 +41,36 @@ export async function POST(req: Request) {
           content: [
             {
               type: "input_text",
-              text: `You are helping a student turn one messy study goal into clear study tasks.
-Return valid JSON only.`,
+              text: `You are an expert study planner.
+
+Your job is to turn one vague study goal into a detailed, structured, highly actionable study plan.
+
+RULES:
+- Return ONLY valid JSON.
+- Do not include markdown.
+- Do not include explanations.
+- Do not include notes outside the JSON.
+- Create between 4 and 8 tasks.
+- Each task must be specific and actionable.
+- Each task should be detailed enough that a student knows exactly what to do.
+- Tasks must follow a logical order from foundation to practice to reinforcement.
+- Avoid vague tasks like "Study JavaScript" or "Review notes."
+- Prefer tasks like "Practice JavaScript array methods with 5 short coding exercises" or "Review SQL JOIN types with examples and write 3 sample queries."
+- Estimated minutes should be realistic and usually between 15 and 60 minutes.
+- Use "High" priority for foundational tasks that unlock later tasks.
+- Use "Medium" priority for important practice tasks.
+- Use "Low" priority for lighter review or reinforcement tasks.
+
+Return JSON in this exact format:
+{
+  "tasks": [
+    {
+      "title": string,
+      "priority": "High" | "Medium" | "Low",
+      "estimatedMinutes": number
+    }
+  ]
+}`,
             },
           ],
         },
@@ -51,7 +79,9 @@ Return valid JSON only.`,
           content: [
             {
               type: "input_text",
-              text: `Break this study goal into 2 to 5 clear study tasks: ${studyGoal}`,
+              text: `Break this study goal into a detailed, step-by-step study plan:
+
+${studyGoal}`,
             },
           ],
         },
@@ -67,8 +97,8 @@ Return valid JSON only.`,
             properties: {
               tasks: {
                 type: "array",
-                minItems: 2,
-                maxItems: 5,
+                minItems: 4,
+                maxItems: 8,
                 items: {
                   type: "object",
                   additionalProperties: false,
@@ -108,7 +138,7 @@ Return valid JSON only.`,
     const cleanedTasks = parsed.tasks.map((task) => ({
       title: String(task.title).trim(),
       priority: task.priority,
-      estimatedMinutes: Math.max(5, Math.round(Number(task.estimatedMinutes))),
+      estimatedMinutes: Math.max(15, Math.round(Number(task.estimatedMinutes))),
     }));
 
     return NextResponse.json({ tasks: cleanedTasks });
